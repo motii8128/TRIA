@@ -10,7 +10,9 @@
   <!-- 自動制御のタスク管理 -->
   <include file="$(find-pkg-share tria_launch)/launch/tria_auto_core/task_manager.launch.xml" />
   <!-- PIDによるシンプルなPlanner -->
-  <include file="$(find-pkg-share tria_launch)/launch/tria_auto_core/pid_planner.launch.xml" />
+  <!-- <include file="$(find-pkg-share tria_launch)/launch/tria_auto_core/pid_planner.launch.xml" /> -->
+  <!-- MPPI制御を行うPlanner -->
+  <include file="$(find-pkg-share tria_launch)/launch/omni_mppi.launch.xml" />
 
   <!-- 自己位置推定 -->
   <include file="$(find-pkg-share tria_launch)/launch/tria_localization/lidar_only_odometry.launch.xml" /> 
