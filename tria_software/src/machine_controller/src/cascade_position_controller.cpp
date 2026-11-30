@@ -64,6 +64,9 @@ namespace machine_controller
         const auto now_time = this->now();
         const auto dt = (now_time - last_time_).seconds();
 
+        const auto now_position = motor_feedback_->position;
+        const auto abs_error = std::abs(target_position_ - now_position);
+
         // アクティブなGoalがない場合は電流０で待機
         if(active_goal_handle_ == nullptr || !active_goal_handle_->is_active())
         {
@@ -73,20 +76,7 @@ namespace machine_controller
             return;
         }
 
-        const auto now_position = motor_feedback_->position;
-        const auto abs_error = std::abs(target_position_ - now_position);
-
-        const auto current_cmd = cascade_->compute(
-            target_position_, 
-            motor_feedback_->position,
-            motor_feedback_->rpm,
-            dt
-        );
-
-        auto current_msg = std_msgs::msg::Int16();
-        current_msg.data = static_cast<int16_t>(std::llround(current_cmd));
-        target_current_publisher_->publish(current_msg);
-
+        // Goal判定
         if(abs_error < goal_threshold_)
         {
             auto current_msg = std_msgs::msg::Int16();
@@ -100,6 +90,21 @@ namespace machine_controller
 
             RCLCPP_INFO(this->get_logger(), "制御完了 誤差:%.4f", abs_error);
         }
+
+        auto feedback = std::make_shared<MachineAction::Feedback>();
+        feedback->now_error = abs_error;
+        active_goal_handle_->publish_feedback(feedback);
+
+        const auto current_cmd = cascade_->compute(
+            target_position_, 
+            motor_feedback_->position,
+            motor_feedback_->rpm,
+            dt
+        );
+
+        auto current_msg = std_msgs::msg::Int16();
+        current_msg.data = static_cast<int16_t>(std::llround(current_cmd));
+        target_current_publisher_->publish(current_msg);
     }
 
     
