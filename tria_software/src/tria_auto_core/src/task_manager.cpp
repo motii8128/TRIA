@@ -138,6 +138,7 @@ namespace tria_auto_core
         // アームのみ原点に戻すモード
         if(state_ == AutoState::RESET_ARM)
         {
+            if(enable_log)RCLCPP_INFO(this->get_logger(), "アームを戻す");
             if(comp_manager_.horizontal_reached && comp_manager_.vertical_reached)
             {
                 comp_manager_.reset();

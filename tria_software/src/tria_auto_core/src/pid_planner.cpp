@@ -13,10 +13,12 @@ namespace tria_auto_core
         conf.max_integral = this->declare_parameter("linear.max_integral", 1.0);
         conf.max_output = this->declare_parameter("linear.max_output", 1.0);
 
+        conf.max_output_rate = this->declare_parameter("linear.max_accel", 1.0);
+
         x_pid_ = std::make_shared<PID>(conf);
         y_pid_ = std::make_shared<PID>(conf);
 
-
+        conf.max_output_rate = 10.0;
         conf.p_gain = this->declare_parameter("angular.p_gain", 1.0);
         conf.i_gain = this->declare_parameter("angular.i_gain", 0.0);
         conf.d_gain = this->declare_parameter("angular.d_gain", 0.0);

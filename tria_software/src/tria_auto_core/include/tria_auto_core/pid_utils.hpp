@@ -11,10 +11,12 @@ namespace tria_auto_core
         float p_gain, i_gain, d_gain;
         float max_output;
         float max_integral;
+        float max_output_rate;
 
         bool enable_dynamic_integral_reset;
 
         PidConfig():p_gain(0.0),i_gain(0.0),d_gain(0.0),
+        max_output_rate(1.0),
         max_output(std::numeric_limits<float>::max()),
         max_integral(std::numeric_limits<float>::max()),
         enable_dynamic_integral_reset(true)
@@ -31,6 +33,7 @@ namespace tria_auto_core
         PID(PidConfig config)
         {
             config_ = config;
+            prev_output_ = 0.0;
             prev_prop_ = 0.0;
             prev_mesurement_ = 0.0;
             integral_ = 0.0;
@@ -91,17 +94,32 @@ namespace tria_auto_core
 
         float clamp(const float& value)
         {
-            if(fabs(value) > config_.max_output)
+            auto out_value = value;
+            const auto d = out_value - prev_output_;
+
+            if(std::abs(d) > config_.max_output_rate)
             {
-                if(value > 0.0) return config_.max_output;
-                if(value < 0.0) return -1.0 * config_.max_output;
+                if(d > 0.0)
+                {
+                    out_value += config_.max_output_rate;
+                }
+                else
+                {
+                    out_value -= config_.max_output_rate;
+                }
             }
-            else
+
+            if(fabs(out_value) > config_.max_output)
             {
-                return value;
+                if(out_value > 0.0) out_value =  config_.max_output;
+                if(out_value < 0.0) out_value =  -1.0 * config_.max_output;
             }
+            
+            prev_output_ = out_value;
+            return out_value;
         }
         float prev_prop_;
+        float prev_output_;
         float prev_mesurement_;
         float integral_;
         PidConfig config_;

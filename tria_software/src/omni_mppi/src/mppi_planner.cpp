@@ -51,7 +51,7 @@ namespace omni_mppi
             std::bind(&MppiPlanner::handle_accepted, this, _1)
         );
 
-        timer_ = this->create_wall_timer(1ms, std::bind(&MppiPlanner::timer_callback, this));
+        timer_ = this->create_wall_timer(100ms, std::bind(&MppiPlanner::timer_callback, this));
 
         occupancy_grid_subscriber_ = this->create_subscription<nav_msgs::msg::OccupancyGrid>(
             "/map",
@@ -199,7 +199,7 @@ namespace omni_mppi
 
         visualization_msgs::msg::Marker m;
         m.header.stamp = t;
-        m.header.frame_id = "base_link";
+        m.header.frame_id = "map";
         m.ns = "samples";
         m.id = 0;
         m.type = visualization_msgs::msg::Marker::LINE_LIST;
@@ -238,7 +238,7 @@ namespace omni_mppi
     {
         nav_msgs::msg::Path path;
         path.header.stamp = t;
-        path.header.frame_id = "base_link";
+        path.header.frame_id = "map";
         for (const auto& s : mppi_->optimalTrajectory()) 
         {
             geometry_msgs::msg::PoseStamped ps;
