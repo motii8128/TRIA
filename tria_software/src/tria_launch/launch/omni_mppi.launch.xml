@@ -20,6 +20,8 @@
     <param name="control_cost_gain" value="0.02"/>
     <param name="v_max" value="1.0"/>
     <param name="w_max" value="1.0"/>
+    <param name="a_max" value="1.0"/>
+    <param name="alpha_max" value="1.0"/>
     <param name="weight.goal" value="1.0"/>
     <param name="weight.terminal" value="10.0"/>
     <param name="weight.yaw" value="0.5"/>

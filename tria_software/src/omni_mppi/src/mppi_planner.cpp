@@ -25,6 +25,8 @@ namespace omni_mppi
 
         params.v_max = this->declare_parameter("v_max", 1.0);
         params.w_max = this->declare_parameter("w_max", 1.0);
+        params.a_max = this->declare_parameter("a_max", 1.0);
+        params.alpha_max = this->declare_parameter("alpha_max", 1.0);
 
         params.w_goal = this->declare_parameter("weight.goal", 1.0);
         params.w_terminal = this->declare_parameter("weight.terminal", 10.0);

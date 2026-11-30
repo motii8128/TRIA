@@ -1,6 +1,7 @@
-#ifndef MPPI_CORE_HPP_
-#define MPPI_CORE_HPP_
-
+// 3輪オムニ(ホロノミック)用の MPPI コア。ROS非依存 / C++17標準ライブラリのみ。
+// 入力は機体座標系の速度 (vx, vy, ω)。コストは「ゴールまでの直線距離 + ゴール姿勢 + コストマップ」。
+// 迂回は考えない(ゴール方向に障害物を避けながら進む局所制御)。
+#pragma once
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -28,6 +29,9 @@ struct Params {
   // 入力制約
   double v_max = 1.0;                // 並進速度ノルム √(vx²+vy²) の上限
   double w_max = 2.0;
+  // 加速度制限 (ロールアウト内で、直前の指令からの変化量を a*dt 以下に制限する。0以下で無効)
+  double a_max     = 1.0;            // 並進(vx, vy 各軸)の加速度上限 [m/s²]
+  double alpha_max = 4.0;            // 角加速度の上限 [rad/s²]
 
   // コスト重み
   double w_goal         = 1.0;       // ステージ: ゴールまでの距離
@@ -46,7 +50,10 @@ class MPPIController {
   void setGoal(double x, double y, double yaw = 0.0) { gx_ = x; gy_ = y; gyaw_ = yaw; }
   // 膨張済みコストマップ。共有ポインタなので毎周期差し替えても安価
   void setCostMap(std::shared_ptr<const CostMap> m) { costmap_ = std::move(m); }
-  void reset() { std::fill(U_.begin(), U_.end(), Control{}); }
+  void reset() { std::fill(U_.begin(), U_.end(), Control{}); u_prev_ = Control{}; }
+  // 加速度制限の基準となる「現在の速度」。実機では計測速度(odomのtwist)を毎周期渡すと
+  // 実際の応答と整合する。呼ばなければ直前に出力した指令を基準にする
+  void setPrevControl(const Control& u) { u_prev_ = u; }
 
   // ロボットモデル: 機体座標の速度をワールドへ回転して積分 (オイラー)
   static State step(const State& s, const Control& u, double dt) {
@@ -66,6 +73,20 @@ class MPPIController {
     return u;
   }
 
+  // 加速度制限: 直前の指令 prev からの変化量を a_max*dt / alpha_max*dt 以内にする
+  Control limitRate(Control u, const Control& prev) const {
+    if (p_.a_max > 0.0) {
+      const double dv = p_.a_max * p_.dt;
+      u.vx = std::clamp(u.vx, prev.vx - dv, prev.vx + dv);
+      u.vy = std::clamp(u.vy, prev.vy - dv, prev.vy + dv);
+    }
+    if (p_.alpha_max > 0.0) {
+      const double dw = p_.alpha_max * p_.dt;
+      u.w = std::clamp(u.w, prev.w - dw, prev.w + dw);
+    }
+    return u;
+  }
+
   // MPPI 1回分の最適化。最適制御列の先頭 u_0 を返す
   Control compute(const State& x0) {
     const int K = p_.num_samples, T = p_.horizon;
@@ -80,13 +101,15 @@ class MPPIController {
     for (int k = 0; k < K; ++k) {
       State x = x0;
       double S = 0.0;
+      Control prev = u_prev_;                                  // 加速度制限の基準(サンプルごとに更新)
       for (int t = 0; t < T; ++t) {
         Control u = {U_[t].vx + p_.sigma_vx * unit(rng_),
                      U_[t].vy + p_.sigma_vy * unit(rng_),
                      U_[t].w  + p_.sigma_w  * unit(rng_)};
-        u = clampControl(u);
+        u = limitRate(clampControl(u), prev);                  // 速度制約 → 加速度制限
+        prev = u;
         const size_t i = static_cast<size_t>(k) * T + t;
-        eps_[i] = {u.vx - U_[t].vx, u.vy - U_[t].vy, u.w - U_[t].w};   // 実効ノイズ(クリップ後)
+        eps_[i] = {u.vx - U_[t].vx, u.vy - U_[t].vy, u.w - U_[t].w};   // 実効ノイズ(制約適用後)
         x = step(x, u, p_.dt);
         trajs_[i] = x;
         S += stageCost(x);
@@ -109,7 +132,8 @@ class MPPIController {
     for (auto& w : weights_) { w /= eta; sq += w * w; }
     ess_ = 1.0 / sq;                                   // 有効サンプル数 (1〜K)
 
-    // (3) 入力列の更新: U_t += Σ_k w_k * ε_k,t
+    // (3) 入力列の更新: U_t += Σ_k w_k * ε_k,t   (先頭から順に速度制約・加速度制限を満たすようにする)
+    Control prev = u_prev_;
     for (int t = 0; t < T; ++t) {
       Control d;
       for (int k = 0; k < K; ++k) {
@@ -118,7 +142,8 @@ class MPPIController {
         d.vy += weights_[k] * e.vy;
         d.w  += weights_[k] * e.w;
       }
-      U_[t] = clampControl({U_[t].vx + d.vx, U_[t].vy + d.vy, U_[t].w + d.w});
+      U_[t] = limitRate(clampControl({U_[t].vx + d.vx, U_[t].vy + d.vy, U_[t].w + d.w}), prev);
+      prev = U_[t];
     }
 
     // 可視化用: 更新後の最適軌道
@@ -128,13 +153,15 @@ class MPPIController {
 
     // (4) 先頭を出力し、列を1ステップ前にずらす(warm start)
     const Control u0 = U_[0];
+    u_prev_ = u0;                                              // 次周期の加速度制限の基準
     for (int t = 0; t + 1 < T; ++t) U_[t] = U_[t + 1];
     return u0;
   }
 
   double goalDist(const State& s) const { return std::hypot(s.x - gx_, s.y - gy_); }
   double yawError(const State& s) const {                 // -π..π
-    return std::abs(s.theta - gyaw_);
+    const double d = s.theta - gyaw_;
+    return std::atan2(std::sin(d), std::cos(d));
   }
   bool goalReached(const State& s, double pos_tol = 0.1, double yaw_tol = 0.1) const {
     return goalDist(s) < pos_tol && std::abs(yawError(s)) < yaw_tol;
@@ -161,6 +188,7 @@ class MPPIController {
   Params p_;
   std::mt19937 rng_;
   std::vector<Control> U_;                // 名目入力列
+  Control u_prev_;                        // 直前に出した指令(加速度制限の基準)
   double gx_ = 0.0, gy_ = 0.0, gyaw_ = 0.0;
   std::shared_ptr<const CostMap> costmap_;
   std::vector<State>   trajs_, optimal_;  // trajs_ は K*T のフラット配列
@@ -170,5 +198,3 @@ class MPPIController {
 };
 
 }  // namespace mppi_omni
-
-#endif
