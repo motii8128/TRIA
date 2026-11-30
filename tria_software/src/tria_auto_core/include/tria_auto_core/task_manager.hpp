@@ -137,9 +137,14 @@ namespace tria_auto_core
             auto goal_msg = MachineAction::Goal();
             goal_msg.target_position = target;
             auto send_goal_options = rclcpp_action::Client<MachineAction>::SendGoalOptions();
+            send_goal_options.feedback_callback = std::bind(&TaskManager::horizontal_feedback_callback, this, _1, _2);
             send_goal_options.result_callback = std::bind(&TaskManager::horizontal_result_callback, this, _1);
 
             horizontal_action_client_->async_send_goal(goal_msg, send_goal_options);
+        }
+        void horizontal_feedback_callback(GoalHandle_Machine::SharedPtr, const std::shared_ptr<const MachineAction::Feedback> feedback)
+        {
+            current_horizontal_error_ = feedback->now_error;
         }
         void horizontal_result_callback(const GoalHandle_Machine::WrappedResult & result)
         {
@@ -167,6 +172,8 @@ namespace tria_auto_core
 
         // 機構制御を許可する閾値(パラメータ)
         double enable_arm_distance_;
+        // 機構の上下移動を許可する閾値(パラメータ)
+        double enable_vertical_error_;
         // 回収時の機構の目標位置(パラメータ)
         double collect_vertical_pos_;
         double collect_horizontal_pos_;
@@ -187,6 +194,8 @@ namespace tria_auto_core
         double current_distance_;
         // 姿勢角度の誤差
         double current_delta_theta_;
+        // 水平移動機構の現在の誤差
+        double current_horizontal_error_;
         // カウント用変数
         int log_count_;
 

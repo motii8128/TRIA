@@ -6,6 +6,7 @@ namespace tria_auto_core
     {
         // パラメータの取得  
         enable_arm_distance_ = this->declare_parameter("enable_arm_distance", 0.3);
+        enable_vertical_error_ = this->declare_parameter("enable_vertical_error", 30.0);
         collect_horizontal_pos_ = this->declare_parameter("collect_horizontal_pos", -1.8);
         collect_vertical_pos_ = this->declare_parameter("collect_vertical_pos", -1.54);
         collect_hand_pos_ = this->declare_parameter("collect_hand_pos", -0.23);
@@ -146,45 +147,43 @@ namespace tria_auto_core
 
             return;
         }
+
+        
         auto vertical_goal_msg = MachineAction::Goal();
         auto horizontal_goal_msg = MachineAction::Goal();
         auto hand_goal_msg = MachineAction::Goal();
 
         if(state_ == AutoState::COLLECT)
         {
+            if(enable_log)RCLCPP_INFO(this->get_logger(), "======= 回収しています =======");
             vertical_goal_msg.target_position = collect_vertical_pos_;
             horizontal_goal_msg.target_position = collect_horizontal_pos_;
             hand_goal_msg.target_position = collect_hand_pos_;
         }
         else if(state_ == AutoState::RELEASE)
         {
+            if(enable_log)RCLCPP_INFO(this->get_logger(), "======= 設置しています =======");
             vertical_goal_msg.target_position = 0.0;
             horizontal_goal_msg.target_position = collect_horizontal_pos_;
             hand_goal_msg.target_position = 0.0;
         }
         else if(state_ == AutoState::CALIBRATION)
         {
+            if(enable_log)RCLCPP_INFO(this->get_logger(), "======= キャリブレーションしています =======");
             vertical_goal_msg.target_position = 0.0;
             horizontal_goal_msg.target_position = 0.0;
             hand_goal_msg.target_position = 0.0;
-        }
-
-        if(enable_log)
-        {
-            // RCLCPP_INFO(this->get_logger(), "各種目標値 %lf, %lf, %lf", 
-            //     vertical_goal_msg.target_position, 
-            //     horizontal_goal_msg.target_position,
-            //     hand_goal_msg.target_position
-            // );
         }
         
         // 足回りの制御を開始していないなら開始
         if(!comp_manager_.wheel_started)
         {
             comp_manager_.reset();
+            // それぞれの誤差をとても大きくして制御を開始している
+            // これにより、制御を開始する前に誤差が０であると判定するのを防ぐ
             current_distance_ = 10000.0;
             current_delta_theta_ = 10000.0;
-            RCLCPP_INFO(this->get_logger(), "回収を開始します");
+            current_horizontal_error_ = 10000.0;
             wheel_send_goal();
             RCLCPP_INFO(this->get_logger(), "足回りの目標位置を送信しました");
             comp_manager_.wheel_started = true;
@@ -203,11 +202,14 @@ namespace tria_auto_core
             comp_manager_.horizontal_started = true;
         }
 
-        // 水平移動機構まで制御が終了したら、昇降機構の動作を許可する
-        if(!comp_manager_.vertical_started && comp_manager_.horizontal_reached)
+        // 水平移動機構がある程度まで進む、足回りが到達している場合に上下機構の制御開始
+        if(!comp_manager_.vertical_started && 
+            comp_manager_.wheel_reached &&
+            current_horizontal_error_ < enable_vertical_error_
+        )
         {
             vertical_send_goal(vertical_goal_msg.target_position);
-            RCLCPP_INFO(this->get_logger(), "昇降機構、ハンド機構の目標位置を送信しました");
+            RCLCPP_INFO(this->get_logger(), "昇降機構の目標位置を送信しました");
             comp_manager_.vertical_started = true;
         }
 
