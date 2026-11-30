@@ -89,6 +89,8 @@ namespace machine_controller
             active_goal_handle_ = nullptr;
 
             RCLCPP_INFO(this->get_logger(), "制御完了 誤差:%.4f", abs_error);
+
+            return;
         }
 
         auto feedback = std::make_shared<MachineAction::Feedback>();

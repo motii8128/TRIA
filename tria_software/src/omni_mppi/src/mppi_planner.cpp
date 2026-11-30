@@ -127,12 +127,12 @@ namespace omni_mppi
             publish_optimal_path(stamp);
 
             auto cmd_msg = geometry_msgs::msg::Twist();
-            // cmd_msg.linear.x = u.vx;
-            // cmd_msg.linear.y = u.vy;
+            cmd_msg.linear.x = u.vx;
+            cmd_msg.linear.y = u.vy;
             cmd_msg.angular.z = u.w;
 
-            cmd_msg.linear.x = u.vx * cos_yaw + u.vy * sin_yaw;
-            cmd_msg.linear.y = -u.vx * sin_yaw + u.vy * cos_yaw;
+            // cmd_msg.linear.x = u.vx * cos_yaw + u.vy * sin_yaw;
+            // cmd_msg.linear.y = -u.vx * sin_yaw + u.vy * cos_yaw;
 
             twist_publisher_->publish(cmd_msg);
         }
