@@ -109,7 +109,7 @@ namespace tria_auto_core
                 }
             }
 
-            if(fabs(out_value) > config_.max_output)
+            if(std::abs(out_value) > config_.max_output)
             {
                 if(out_value > 0.0) out_value =  config_.max_output;
                 if(out_value < 0.0) out_value =  -1.0 * config_.max_output;

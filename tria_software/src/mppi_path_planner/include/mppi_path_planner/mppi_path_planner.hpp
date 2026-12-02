@@ -53,11 +53,25 @@ namespace mppi_path_planner
         double inflation_radius_; // 障害物を膨らませる際の半径
         double cost_scale_; // コストの倍率
 
+        double lpf_alpha_;
+        ControlInput last_output_;
+
         double linear_threshold_;
         double angular_threshold_;
 
         State goal_;
     };
+
+    ControlInput low_path_filter(ControlInput now, ControlInput last, double alpha)
+    {
+        ControlInput out = {0.0, 0.0, 0.0};
+
+        out.vx = alpha * last.vx + (1.0 - alpha) * now.vx;
+        out.vy = alpha * last.vy + (1.0 - alpha) * now.vy;
+        out.omega = alpha * last.omega + (1.0 - alpha) * now.omega;
+
+        return out;
+    }
 
     double to_radian(geometry_msgs::msg::Quaternion q)
     {

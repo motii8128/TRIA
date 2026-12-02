@@ -8,6 +8,9 @@ namespace mppi_path_planner
         inflation_radius_ = this->declare_parameter("inflation_radius", 0.8);
         cost_scale_ = this->declare_parameter("cost_scale", 4.0);
 
+        lpf_alpha_ = this->declare_parameter("lpf_alpha", 0.7);
+        last_output_ = {0.0, 0.0, 0.0};
+
         linear_threshold_ = this->declare_parameter("linear_threshold", 0.01);
         angular_threshold_ = this->declare_parameter("angular_threshold", 0.01);
         
@@ -119,15 +122,18 @@ namespace mppi_path_planner
 
             ControlInput u;
             u = mppi_->compute(state);
+
+            last_output_ = low_path_filter(u, last_output_, lpf_alpha_);
+
             const auto stamp = this->get_clock()->now();
             // 可視化デバッグ用
             publish_sample(stamp);
             publish_optimal_path(stamp);
 
             auto cmd_msg = geometry_msgs::msg::Twist();
-            cmd_msg.linear.x = u.vx;
-            cmd_msg.linear.y = u.vy;
-            cmd_msg.angular.z = u.omega;
+            cmd_msg.linear.x = last_output_.vx;
+            cmd_msg.linear.y = last_output_.vy;
+            cmd_msg.angular.z = last_output_.omega;
 
             // cmd_msg.linear.x = u.vx * cos_yaw + u.vy * sin_yaw;
             // cmd_msg.linear.y = -u.vx * sin_yaw + u.vy * cos_yaw;
@@ -151,7 +157,7 @@ namespace mppi_path_planner
             msg->info.origin.position.y        
         );
 
-        costmap.inflate(robot_radius_, inflation_radius_, cost_scale_);
+        // costmap.inflate(robot_radius_, inflation_radius_, cost_scale_);
 
         mppi_->set_costmap(std::make_shared<const CostMap>(std::move(costmap)));
     }
@@ -174,6 +180,8 @@ namespace mppi_path_planner
         goal_.theta = to_radian(target_pose.pose.orientation);
         
         mppi_->set_goal(goal_);
+        mppi_->reset();
+        last_output_ = {0.0, 0.0, 0.0};
 
         RCLCPP_INFO(this->get_logger(), "新たな目標位置を取得しました");
     }

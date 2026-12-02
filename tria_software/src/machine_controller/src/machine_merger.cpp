@@ -30,7 +30,7 @@ namespace machine_controller
         );
 
         using namespace std::chrono_literals;
-        timer_ = this->create_wall_timer(1ms, std::bind(&MachineMerger::timer_callback, this));
+        timer_ = this->create_wall_timer(3ms, std::bind(&MachineMerger::timer_callback, this));
 
         RCLCPP_INFO(this->get_logger(), "Start %s", this->get_name());
     }

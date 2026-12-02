@@ -4,10 +4,10 @@
     <!-- パラメータを直接指定 -->
     <param name="linear.p_gain" value="3.0"/>
     <param name="linear.i_gain" value="0.0"/>
-    <param name="linear.d_gain" value="0.001"/>
+    <param name="linear.d_gain" value="0.0"/>
 
     <param name="linear.max_integral" value="0.1"/>
-    <param name="linear.max_output" value="0.4"/>
+    <param name="linear.max_output" value="0.15"/>
 
     <param name="linear.max_accel" value="0.1"/>
 
