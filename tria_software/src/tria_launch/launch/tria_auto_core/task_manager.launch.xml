@@ -5,7 +5,7 @@
     <!-- 回収するときの水平移動機構の目標位置 -->
     <param name="collect_horizontal_pos" value="-140.0"/>
     <!-- 回収するときの上下移動機構の目標位置 -->
-    <param name="collect_vertical_pos" value="-116.0"/>
+    <param name="collect_vertical_pos" value="-106.0"/>
     <!-- 回収するときのハンド機構の目標位置 -->
     <param name="collect_hand_pos" value="-35.0"/>
     <!-- 機構制御を始める点と目標位置の距離 -->
