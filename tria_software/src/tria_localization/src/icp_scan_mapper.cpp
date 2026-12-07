@@ -104,6 +104,7 @@ namespace tria_localization
             yaw_ = icp_yaw;
 
             builder_->add_scan(new_points, icp_trans[0], icp_trans[1], icp_yaw);
+            pc_map_->add_scan(new_points, x_, y_, yaw_);
 
             auto map_msg = nav_msgs::msg::OccupancyGrid();
 
