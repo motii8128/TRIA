@@ -109,7 +109,7 @@ export function useRos(url) {
 
   // 実行中の動作をキャンセル（座標なし）
   const sendCancel = useCallback(
-    () => publishCommand({ mode: "cancel", stamp: Date.now() / 1000 }),
+    () => publishCommand({ mode: "cancel", x:0.0, y:0.0, frame_id:"map", stamp: Date.now() / 1000 }),
     [publishCommand]
   );
 
