@@ -3,7 +3,7 @@
   <node pkg="tria_auto_core" exec="task_manager" output="screen">
     <!-- パラメータを直接指定 -->
     <!-- 回収するときの水平移動機構の目標位置 -->
-    <param name="collect_horizontal_pos" value="-140.0"/>
+    <param name="collect_horizontal_pos" value="-110.0"/>
     <!-- 回収するときの上下移動機構の目標位置 -->
     <param name="collect_vertical_pos" value="-106.0"/>
     <!-- 回収するときのハンド機構の目標位置 -->

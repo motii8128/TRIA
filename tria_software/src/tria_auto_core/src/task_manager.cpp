@@ -252,6 +252,9 @@ namespace tria_auto_core
             vertical_action_client_->async_cancel_all_goals();
             hand_action_client_->async_cancel_all_goals();
 
+            state_ = AutoState::WAIT;
+            comp_manager_.reset();
+
             RCLCPP_INFO(this->get_logger(), "すべてのタスクを中断します。");
         }
         else
