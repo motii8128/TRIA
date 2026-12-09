@@ -6,7 +6,7 @@
   --line: #d3d9df;
   --collect: #0b6bcb;
   --place: #7a3fc2;
-  --calibration: #0d9800
+  --calibration: #0d9800;
   --ok: #1f9d55;
   --ng: #d6372e;
   color-scheme: light;
@@ -20,7 +20,7 @@
     --line: #2f3944;
     --collect: #5aa6f5;
     --place: #b48cf0;
-    --calibration: #15ff00
+    --calibration: #15ff00;
     color-scheme: dark;
   }
 }
@@ -87,6 +87,15 @@ button { font: inherit; cursor: pointer; }
   .mode.on:hover { filter: brightness(1.12); }
 }
 .mode:active { transform: translateY(1px); }
+
+/* キャンセル */
+.cancel {
+  width: 100%; margin-top: 8px; padding: 14px 12px; font-size: 18px; font-weight: 700;
+  border-radius: 8px; border: 2px solid var(--ng); background: var(--ng); color: #fff;
+}
+.cancel:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (hover: hover) { .cancel:not(:disabled):hover { filter: brightness(1.12); } }
+.cancel:not(:disabled):active { transform: translateY(1px); }
 
 @media (max-width: 760px) {
   .main { flex-direction: column; }

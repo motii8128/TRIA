@@ -20,7 +20,7 @@ export default function App() {
   const [mode, setMode] = useState(null); // null = 表示のみ
   const [target, setTarget] = useState(null);
   const [log, setLog] = useState([]);
-  const { status, map, pose, sendTarget } = useRos(url);
+  const { status, map, pose, sendTarget, sendCancel } = useRos(url);
 
   const handleTap = ({ x, y }) => {
     const sent = sendTarget(mode, x, y);
@@ -31,6 +31,16 @@ export default function App() {
     setTarget({ mode, x, y });
     const label = MODES.find((m) => m.id === mode).label;
     setLog((l) => [{ ok: true, text: `${label}  x=${x.toFixed(2)}  y=${y.toFixed(2)}` }, ...l].slice(0, 8));
+  };
+
+  const handleCancel = () => {
+    const sent = sendCancel();
+    if (!sent) {
+      setLog((l) => [{ ok: false, text: "キャンセルを送信できません（未接続）" }, ...l].slice(0, 8));
+      return;
+    }
+    setTarget(null);
+    setLog((l) => [{ ok: true, text: "キャンセルを送信" }, ...l].slice(0, 8));
   };
 
   const current = MODES.find((m) => m.id === mode);
@@ -73,6 +83,13 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <button
+              className="cancel"
+              onClick={handleCancel}
+              disabled={status !== "connected"}
+            >
+              キャンセル
+            </button>
             <p className="hint">{current ? current.hint : "モードを選ぶと、地図のタップで指示を送れます（現在は表示のみ）"}</p>
           </div>
 

@@ -144,6 +144,7 @@ namespace machine_controller
     rclcpp_action::CancelResponse CascadePositionController::handle_cancel(const std::shared_ptr<GoalHandleMachine>)
     {
         RCLCPP_INFO(this->get_logger(), "キャンセルのリクエストを受け付けました");
+        active_goal_handle_ = nullptr;
         return rclcpp_action::CancelResponse::ACCEPT;
     }
 }

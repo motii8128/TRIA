@@ -87,20 +87,31 @@ export function useRos(url) {
     };
   }, [url]);
 
-  // mode: "collect" | "place"
-  const sendTarget = useCallback((mode, x, y) => {
+  const publishCommand = useCallback((payload) => {
     const topic = cmdTopicRef.current;
     if (!topic) return false;
-    const payload = {
-      mode,
-      x,
-      y,
-      frame_id: CONFIG.mapFrame,
-      stamp: Date.now() / 1000,
-    };
     topic.publish(new ROSLIB.Message({ data: JSON.stringify(payload) }));
     return payload;
   }, []);
 
-  return { status, map, pose, sendTarget };
+  // mode: "collect" | "place" | "calibration"
+  const sendTarget = useCallback(
+    (mode, x, y) =>
+      publishCommand({
+        mode,
+        x,
+        y,
+        frame_id: CONFIG.mapFrame,
+        stamp: Date.now() / 1000,
+      }),
+    [publishCommand]
+  );
+
+  // 実行中の動作をキャンセル（座標なし）
+  const sendCancel = useCallback(
+    () => publishCommand({ mode: "cancel", stamp: Date.now() / 1000 }),
+    [publishCommand]
+  );
+
+  return { status, map, pose, sendTarget, sendCancel };
 }

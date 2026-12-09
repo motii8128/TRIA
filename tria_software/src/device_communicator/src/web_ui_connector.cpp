@@ -47,6 +47,11 @@ namespace device_communicator
                 task_msg.purpose = tria_auto_msgs::msg::Task::CALIBRATION;
             }
 
+            if(mode_str == "cancel")
+            {
+                task_msg.purpose = tria_auto_msgs::msg::Task::CANCEL;
+            }
+
             task_publisher_->publish(task_msg);
         }
         catch(const std::exception& e)

@@ -245,8 +245,20 @@ namespace tria_auto_core
 
     void TaskManager::task_callback(const tria_auto_msgs::msg::Task::SharedPtr msg)
     {
-        task_.push_back(msg);
-        RCLCPP_INFO(this->get_logger(), "タスクを受信しました。 %s", to_string(msg).c_str());
+        if(msg->purpose == tria_auto_msgs::msg::Task::CANCEL)
+        {
+            wheel_action_client_->async_cancel_all_goals();
+            horizontal_action_client_->async_cancel_all_goals();
+            vertical_action_client_->async_cancel_all_goals();
+            hand_action_client_->async_cancel_all_goals();
+
+            RCLCPP_INFO(this->get_logger(), "すべてのタスクを中断します。");
+        }
+        else
+        {
+            task_.push_back(msg);
+            RCLCPP_INFO(this->get_logger(), "タスクを受信しました。 %s", to_string(msg).c_str());
+        }
     }
 }
 

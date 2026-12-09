@@ -189,6 +189,7 @@ namespace mppi_path_planner
     rclcpp_action::CancelResponse MppiPlanner::handle_cancel(const std::shared_ptr<GoalHandleWheel>)
     {
         RCLCPP_INFO(this->get_logger(), "キャンセルのリクエストを受け付けました");
+        active_goal_handle_ = nullptr;
         return rclcpp_action::CancelResponse::ACCEPT;
     }
 
