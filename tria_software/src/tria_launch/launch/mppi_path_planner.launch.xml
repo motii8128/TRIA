@@ -8,8 +8,8 @@
 
     <param name="lpf_alpha" value="0.5"/>
 
-    <param name="linear_threshold" value="0.025"/>
-    <param name="angular_threshold" value="0.025"/>
+    <param name="linear_threshold" value="0.05"/>
+    <param name="angular_threshold" value="0.02"/>
 
     <!-- MPPI制御のパラメータ -->
     <param name="horizon" value="50"/> 
@@ -21,7 +21,7 @@
     <param name="sigma.w" value="0.2"/>
     <param name="input_cost_gain" value="1.0"/>
     <param name="v_max" value="1.0"/>
-    <param name="w_max" value="1.0"/>
+    <param name="w_max" value="0.5"/>
    
     <param name="weight.goal" value="1.0"/>
     <param name="weight.terminal" value="10.0"/>
