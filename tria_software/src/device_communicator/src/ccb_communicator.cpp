@@ -12,6 +12,11 @@ namespace device_communicator
             robomaster_[i] = RoboMaster();
         }
 
+        // // 上下移動のモーターの初期位置を-110にする
+        // robomaster_[1].position = -110.0f;
+        // // ハンドのモーターの初期位置を-40にする    
+        // robomaster_[2].position = -40.0f;
+
         my_addr_ = this->declare_parameter("udp_my_addr", "127.0.0.1");
         dest_addr_ = this->declare_parameter("udp_dest_addr", "127.0.0.1");
 

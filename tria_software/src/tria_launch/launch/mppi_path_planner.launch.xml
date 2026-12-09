@@ -6,7 +6,7 @@
     <param name="inflation_radius" value="1.0"/>
     <param name="cost_scale" value="4.0"/>
 
-    <param name="lpf_alpha" value="0.7"/>
+    <param name="lpf_alpha" value="0.5"/>
 
     <param name="linear_threshold" value="0.05"/>
     <param name="angular_threshold" value="0.05"/>
