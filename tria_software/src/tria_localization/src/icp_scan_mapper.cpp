@@ -79,9 +79,14 @@ namespace tria_localization
             const auto y = transform_stamped.transform.translation.y;
             const auto yaw = to_radian(transform_stamped.transform.rotation);
             
+            const auto cos_yaw = std::cos(yaw_);
+            const auto sin_yaw = std::sin(yaw_);
+            const auto predict_x = x_ + cos_yaw * x - sin_yaw * y;
+            const auto predict_y = y_ + sin_yaw * x + cos_yaw * y;
+            const auto predict_yaw = yaw_ + yaw;
 
             Point_to_Point icp(max_iteration_, tolerance_, neighbor_threshold_);
-            icp.set_pose(x_ + x, y_ + y, yaw_ + yaw);
+            icp.set_pose(predict_x, predict_y, predict_yaw);
 
             Points new_points(0);
             for(const auto &ros_point : msg->points)
