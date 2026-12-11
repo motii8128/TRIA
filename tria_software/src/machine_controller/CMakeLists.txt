@@ -22,6 +22,20 @@ ament_target_dependencies(cascade_position_controller
   std_msgs
 )
 
+# MppiPositionController
+add_executable(mppi_position_controller src/mppi_position_controller.cpp)
+target_include_directories(mppi_position_controller
+  SYSTEM PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> 
+)
+ament_target_dependencies(mppi_position_controller 
+  rclcpp 
+  rclcpp_action 
+  tria_msgs 
+  tria_auto_msgs 
+  std_msgs
+)
+
 # MachineMerger
 add_executable(machine_merger src/machine_merger.cpp)
 target_include_directories(machine_merger
@@ -32,6 +46,7 @@ ament_target_dependencies(machine_merger rclcpp tria_msgs std_msgs)
 
 install(TARGETS
   cascade_position_controller
+  mppi_position_controller
   machine_merger
   DESTINATION lib/${PROJECT_NAME}
 )
