@@ -1,0 +1,125 @@
+<launch>
+    <!-- 上昇機構 -->
+    <node pkg="machine_controller" exec="mppi_position_controller" name="vertical_controller" output="screen">
+        <!-- モーターのパラメータ -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.coulomb" value="0.02"/>
+        <param name="motor.coulomb_eps" value="0.5"/>
+        <param name="motor.i_max" value="5.6"/>
+        <!-- 500[rpm] = 約52[rad/s] -->
+        <param name="motor.omega_max" value="52.35987756"/>
+
+        <!-- MPPIのパラメータ -->
+        <param name="mppi.horizon" value="100"/> 
+        <param name="mppi.num_samples" value="100"/> 
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.sigma" value="1.0"/>
+        <param name="mppi.max_position" value="0.0"/>
+        <param name="mppi.min_position" value="-110.0"/> 
+        <!-- 重みパラメータ -->
+        <param name="mppi.accel_weight" value="0.01"/>  
+        <param name="mppi.over_position_weight" value="1000.0"/>
+        <param name="mppi.stage_goal_weight" value="10.0"/>  
+        <param name="mppi.stage_velocity_weight" value="0.0"/>
+        <param name="mppi.terminal_goal_weight" value="100.0"/>
+        <param name="mppi.terminal_velocity_weight" value="10.0"/>   
+        
+        <!-- 外乱トルクの大きさ -->
+        <param name="t_load" value="0.0"/>  
+        <!-- ローパスフィルタの係数 -->
+        <param name="lpf_alpha" value="0.7"/>  
+        <!-- 到達とする閾値 -->
+        <param name="goal_threshold" value="2.0"/>
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/vertical"/>
+        <remap from="/target_current" to="/machine/current/vertical"/>
+        <remap from="machine_action" to="/action/machine/vertical"/>
+    </node>
+
+    <!-- 水平移動機構 -->
+    <node pkg="machine_controller" exec="mppi_position_controller" name="horizontal_controller" output="screen">
+        <!-- モーターのパラメータ -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.coulomb" value="0.02"/>
+        <param name="motor.coulomb_eps" value="0.5"/>
+        <param name="motor.i_max" value="5.6"/>
+        <!-- 500[rpm] = 約52[rad/s] -->
+        <param name="motor.omega_max" value="52.35987756"/>
+
+        <!-- MPPIのパラメータ -->
+        <param name="mppi.horizon" value="100"/> 
+        <param name="mppi.num_samples" value="100"/> 
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.sigma" value="1.0"/>
+        <param name="mppi.max_position" value="0.0"/>
+        <param name="mppi.min_position" value="-110.0"/> 
+        <!-- 重みパラメータ -->
+        <param name="mppi.accel_weight" value="0.01"/>  
+        <param name="mppi.over_position_weight" value="1000.0"/>
+        <param name="mppi.stage_goal_weight" value="10.0"/>  
+        <param name="mppi.stage_velocity_weight" value="0.0"/>
+        <param name="mppi.terminal_goal_weight" value="100.0"/>
+        <param name="mppi.terminal_velocity_weight" value="10.0"/>   
+        
+        <!-- 外乱トルクの大きさ -->
+        <param name="t_load" value="0.0"/>  
+        <!-- ローパスフィルタの係数 -->
+        <param name="lpf_alpha" value="0.7"/>  
+        <!-- 到達とする閾値 -->
+        <param name="goal_threshold" value="2.0"/>
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/horizontal"/>
+        <remap from="/target_current" to="/machine/current/horizontal"/>
+        <remap from="machine_action" to="/action/machine/horizontal"/>
+    </node>
+
+    <!-- ハンド機構 -->
+    <node pkg="machine_controller" exec="mppi_position_controller" name="hand_controller" output="screen">
+        <!-- モーターのパラメータ -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.coulomb" value="0.02"/>
+        <param name="motor.coulomb_eps" value="0.5"/>
+        <param name="motor.i_max" value="5.6"/>
+        <!-- 500[rpm] = 約52[rad/s] -->
+        <param name="motor.omega_max" value="52.35987756"/>
+
+        <!-- MPPIのパラメータ -->
+        <param name="mppi.horizon" value="100"/> 
+        <param name="mppi.num_samples" value="100"/> 
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.sigma" value="1.0"/>
+        <param name="mppi.max_position" value="0.0"/>
+        <param name="mppi.min_position" value="-110.0"/> 
+        <!-- 重みパラメータ -->
+        <param name="mppi.accel_weight" value="0.01"/>  
+        <param name="mppi.over_position_weight" value="1000.0"/>
+        <param name="mppi.stage_goal_weight" value="10.0"/>  
+        <param name="mppi.stage_velocity_weight" value="0.0"/>
+        <param name="mppi.terminal_goal_weight" value="100.0"/>
+        <param name="mppi.terminal_velocity_weight" value="10.0"/>   
+        
+        <!-- 外乱トルクの大きさ -->
+        <param name="t_load" value="0.0"/>  
+        <!-- ローパスフィルタの係数 -->
+        <param name="lpf_alpha" value="0.7"/>  
+        <!-- 到達とする閾値 -->
+        <param name="goal_threshold" value="2.0"/>
+
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/hand"/>
+        <remap from="/target_current" to="/machine/current/hand"/>
+        <remap from="machine_action" to="/action/machine/hand"/>
+    </node>
+</launch>

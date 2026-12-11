@@ -13,6 +13,7 @@ namespace machine_controller
         motor_param.coulomb_eps = this->declare_parameter("motor.coulomb_eps", 0.5);
         motor_param.i_max = this->declare_parameter("motor.i_max", 5.6);
         motor_param.omega_max = this->declare_parameter("motor.omega_max", 500.0 * RPM_TO_RADIAN);
+        motor_param.kt = this->declare_parameter("motor.Kt", 0.18);
 
         mppi_param.accel_weight = this->declare_parameter("mppi.accel_weight", 0.01);
         mppi_param.dt = this->declare_parameter("mppi.dt", 0.01);
