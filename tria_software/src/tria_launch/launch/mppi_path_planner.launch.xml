@@ -6,10 +6,10 @@
     <param name="inflation_radius" value="1.0"/>
     <param name="cost_scale" value="4.0"/>
 
-    <param name="lpf_alpha" value="0.7"/>
+    <param name="lpf_alpha" value="0.5"/>
 
     <param name="linear_threshold" value="0.05"/>
-    <param name="angular_threshold" value="0.02"/>
+    <param name="angular_threshold" value="0.01"/>
 
     <!-- MPPI制御のパラメータ -->
     <param name="horizon" value="50"/> 
@@ -18,14 +18,14 @@
     <param name="lambda" value="10.0"/>
     <param name="sigma.vx" value="0.2"/>
     <param name="sigma.vy" value="0.2"/>
-    <param name="sigma.w" value="0.2"/>
+    <param name="sigma.w" value="0.3"/>
     <param name="input_cost_gain" value="0.5"/>
     <param name="v_max" value="1.0"/>
     <param name="w_max" value="1.0"/>
    
     <param name="weight.goal" value="1.0"/>
     <param name="weight.terminal" value="10.0"/>
-    <param name="weight.yaw" value="0.5"/>
+    <param name="weight.yaw" value="1.0"/>
     <param name="weight.terminal_yaw" value="5.0"/>
     <param name="weight.costmap" value="10.0"/>
     <param name="collision_cost" value="1000.0"/>

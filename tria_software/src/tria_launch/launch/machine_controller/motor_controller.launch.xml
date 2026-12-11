@@ -57,10 +57,10 @@
         <param name="vel.p_gain" value="0.25"/>
         <param name="vel.i_gain" value="0.0"/>
         <param name="vel.d_gain" value="0.001"/>
-        <param name="vel.max_output" value="5000.0"/>
+        <param name="vel.max_output" value="7000.0"/>
         <param name="vel.max_integral" value="1000.0"/>
 
-        <param name="goal_threshold" value="3.0"/>
+        <param name="goal_threshold" value="1.0"/>
 
         <!-- トピックのremap -->
         <remap from="/feedback" to="/ccb/feedback/hand"/>

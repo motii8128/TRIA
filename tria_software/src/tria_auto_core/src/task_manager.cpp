@@ -206,7 +206,7 @@ namespace tria_auto_core
         // 水平移動機構がある程度まで進む、足回りが到達している場合に上下機構の制御開始
         if(!comp_manager_.vertical_started && 
             comp_manager_.wheel_reached &&
-            current_horizontal_error_ < enable_vertical_error_
+            comp_manager_.horizontal_reached
         )
         {
             vertical_send_goal(vertical_goal_msg.target_position);
