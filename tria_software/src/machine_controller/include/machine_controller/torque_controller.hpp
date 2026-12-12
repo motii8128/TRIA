@@ -37,7 +37,7 @@ namespace machine_controller
         rclcpp::Subscription<tria_msgs::msg::MotorFeedback>::SharedPtr motor_feedback_subscriber_;
         rclcpp::Publisher<std_msgs::msg::Int16>::SharedPtr target_current_publisher_;
 
-        std::shared_ptr<CascadeController> cascade_;
+        std::shared_ptr<PID> cascade_;
 
         double goal_threshold_;
         double target_position_;

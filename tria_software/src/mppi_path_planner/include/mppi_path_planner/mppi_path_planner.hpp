@@ -68,7 +68,8 @@ namespace mppi_path_planner
 
         out.vx = alpha * last.vx + (1.0 - alpha) * now.vx;
         out.vy = alpha * last.vy + (1.0 - alpha) * now.vy;
-        out.omega = alpha * last.omega + (1.0 - alpha) * now.omega;
+        // out.omega = alpha * last.omega + (1.0 - alpha / 2.0) * now.omega;
+        out.omega = now.omega;
 
         return out;
     }

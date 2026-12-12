@@ -28,7 +28,7 @@ namespace machine_controller
 
         stop_threshold_ = this->declare_parameter("stop_threshold", 2);
 
-        cascade_ = std::make_shared<CascadeController>(p_config, v_config);
+        cascade_ = std::make_shared<PID>(p_config);
 
         motor_feedback_ = nullptr;
         target_position_ = 0.0;
@@ -78,7 +78,6 @@ namespace machine_controller
             const auto current_cmd = cascade_->compute(
                 target_position_, 
                 motor_feedback_->position,
-                motor_feedback_->rpm,
                 dt
             );
 
@@ -110,12 +109,12 @@ namespace machine_controller
         // 速度の変化がない場合
         if(dv < stop_threshold_)
         {
-            if(motor_feedback_->torque > 1000)
+            if(std::abs(motor_feedback_->torque) > 1000)
             {
                 grip_count_++;
             }
 
-            if(grip_count_ > 1000)
+            if(grip_count_ > 500)
             {
                 auto result = std::make_shared<MachineAction::Result>();
                 result->error = abs_error;
@@ -128,7 +127,6 @@ namespace machine_controller
             const auto current_cmd = cascade_->compute(
                 target_position_, 
                 motor_feedback_->position,
-                motor_feedback_->rpm,
                 dt
             );
 
@@ -146,7 +144,6 @@ namespace machine_controller
         const auto current_cmd = cascade_->compute(
             target_position_, 
             motor_feedback_->position,
-            motor_feedback_->rpm,
             dt
         );
 

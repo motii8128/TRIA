@@ -46,7 +46,7 @@
     </node>
 
     <!-- ハンド機構 -->
-    <!-- <node pkg="machine_controller" exec="cascade_position_controller" name="hand_controller" output="screen">
+    <node pkg="machine_controller" exec="cascade_position_controller" name="hand_controller" output="screen">
         <param name="pos.p_gain" value="800.0"/>
         <param name="pos.i_gain" value="0.0"/>
         <param name="pos.d_gain" value="0.0"/>
@@ -60,32 +60,30 @@
         <param name="vel.max_integral" value="1000.0"/>
 
         <param name="goal_threshold" value="1.0"/>
+
+        <remap from="/feedback" to="/ccb/feedback/hand"/>
+        <remap from="/target_current" to="/machine/current/hand"/>
+        <remap from="machine_action" to="/action/machine/hand"/>
+    </node>
+
+    <!-- <node pkg="machine_controller" exec="torque_controller" name="hand_controller" output="screen">
+        <param name="pos.p_gain" value="0.0"/>
+        <param name="pos.i_gain" value="0.01"/>
+        <param name="pos.d_gain" value="0.0"/>
+        <param name="pos.max_output" value="3000.0"/>
+        <param name="pos.max_integral" value="100000.0"/>
+
+        <param name="vel.p_gain" value="0.01"/>
+        <param name="vel.i_gain" value="0.1"/>
+        <param name="vel.d_gain" value="0.0"/>
+        <param name="vel.max_output" value="7000.0"/>
+        <param name="vel.max_integral" value="7000.0"/>
+
+        <param name="goal_threshold" value="1.0"/>
+        <param name="stop_threshold" value="1"/>
 
         <remap from="/feedback" to="/ccb/feedback/hand"/>
         <remap from="/target_current" to="/machine/current/hand"/>
         <remap from="machine_action" to="/action/machine/hand"/>
     </node> -->
-
-    <node pkg="machine_controller" exec="torque_controller" name="hand_controller" output="screen">
-        <!-- パラメータを直接指定 -->
-        <param name="pos.p_gain" value="800.0"/>
-        <param name="pos.i_gain" value="0.0"/>
-        <param name="pos.d_gain" value="0.0"/>
-        <param name="pos.max_output" value="5000.0"/>
-        <param name="pos.max_integral" value="1000.0"/>
-
-        <param name="vel.p_gain" value="0.25"/>
-        <param name="vel.i_gain" value="0.0"/>
-        <param name="vel.d_gain" value="0.001"/>
-        <param name="vel.max_output" value="7000.0"/>
-        <param name="vel.max_integral" value="1000.0"/>
-
-        <param name="goal_threshold" value="1.0"/>
-        <param name="stop_threshold" value="2"/>
-
-        <!-- トピックのremap -->
-        <remap from="/feedback" to="/ccb/feedback/hand"/>
-        <remap from="/target_current" to="/machine/current/hand"/>
-        <remap from="machine_action" to="/action/machine/hand"/>
-    </node>
 </launch>
