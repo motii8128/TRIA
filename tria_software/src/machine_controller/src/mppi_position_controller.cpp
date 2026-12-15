@@ -47,7 +47,7 @@ namespace machine_controller
         using std::placeholders::_1;
 
         using namespace std::chrono_literals;
-        timer_ = this->create_wall_timer(1ms, std::bind(&MppiPositionController::timer_callback, this));
+        timer_ = this->create_wall_timer(10ms, std::bind(&MppiPositionController::timer_callback, this));
 
 
         motor_feedback_subscriber_ = this->create_subscription<tria_msgs::msg::MotorFeedback>(
@@ -158,21 +158,10 @@ namespace machine_controller
     {
         active_goal_handle_ = goal_handle;
         target_position_ = active_goal_handle_->get_goal()->target_position;
-        target_position_ *= 2.0 * M_PI / gear_ratio_; // モーターの位置を軸先の位置に変換するためにギア比で割る
-
-        const auto params = mppi_->get_mppi_params();
-        if(target_position_ > params.max_position || target_position_ < params.min_position)
-        {
-            RCLCPP_WARN(this->get_logger(), "目標位置が制約を超えているのでGoalを棄却しました");
-            auto result = std::make_shared<MachineAction::Result>();
-            result->error = 100.0;
-            active_goal_handle_->canceled(result);
-            active_goal_handle_ = nullptr;
-            return;
-        }
 
         mppi_->reset();
-        mppi_->set_goal(target_position_);
+        mppi_->set_goal(target_position_ * 2.0 * M_PI / gear_ratio_); // モーターの位置を軸先の位置に変換するためにギア比で割る
+        last_output_ = 0.0;
 
         RCLCPP_INFO(this->get_logger(), "新たな目標位置を取得しました: %.4f", target_position_);
     }

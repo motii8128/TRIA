@@ -15,25 +15,25 @@
         <param name="gear_ratio" value="36.0"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="100"/> 
-        <param name="mppi.num_samples" value="100"/> 
+        <param name="mppi.horizon" value="30"/> 
+        <param name="mppi.num_samples" value="500"/> 
         <param name="mppi.dt" value="0.01"/>
-        <param name="mppi.lambda" value="0.05"/>
-        <param name="mppi.sigma" value="0.2"/>
+        <param name="mppi.lambda" value="5.0"/>
+        <param name="mppi.sigma" value="0.3"/>
         <param name="mppi.max_position" value="0.0"/>
         <param name="mppi.min_position" value="-115.0"/> 
         <!-- 重みパラメータ -->
         <param name="mppi.accel_weight" value="0.01"/>  
         <param name="mppi.over_position_weight" value="10000.0"/>
-        <param name="mppi.stage_goal_weight" value="10.0"/>  
-        <param name="mppi.stage_velocity_weight" value="0.1"/>
+        <param name="mppi.stage_goal_weight" value="5.0"/>  
+        <param name="mppi.stage_velocity_weight" value="10.0"/>
         <param name="mppi.terminal_goal_weight" value="100.0"/>
         <param name="mppi.terminal_velocity_weight" value="10.0"/>   
         
         <!-- 外乱トルクの大きさ -->
-        <param name="t_load" value="0.0"/>  
+        <param name="t_load" value="0.01"/>  
         <!-- ローパスフィルタの係数 -->
-        <param name="lpf_alpha" value="0.7"/>  
+        <param name="lpf_alpha" value="0.1"/>  
         <!-- 到達とする閾値 -->
         <param name="goal_threshold" value="2.0"/>
 
@@ -58,25 +58,25 @@
         <param name="gear_ratio" value="36.0"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="100"/> 
+        <param name="mppi.horizon" value="60"/> 
         <param name="mppi.num_samples" value="100"/> 
         <param name="mppi.dt" value="0.01"/>
-        <param name="mppi.lambda" value="0.05"/>
-        <param name="mppi.sigma" value="0.2"/>
+        <param name="mppi.lambda" value="5.0"/>
+        <param name="mppi.sigma" value="0.3"/>
         <param name="mppi.max_position" value="0.0"/>
         <param name="mppi.min_position" value="-115.0"/> 
         <!-- 重みパラメータ -->
         <param name="mppi.accel_weight" value="0.01"/>  
         <param name="mppi.over_position_weight" value="10000.0"/>
-        <param name="mppi.stage_goal_weight" value="10.0"/>  
-        <param name="mppi.stage_velocity_weight" value="0.1"/>
+        <param name="mppi.stage_goal_weight" value="5.0"/>  
+        <param name="mppi.stage_velocity_weight" value="10.0"/>
         <param name="mppi.terminal_goal_weight" value="100.0"/>
         <param name="mppi.terminal_velocity_weight" value="10.0"/>   
         
         <!-- 外乱トルクの大きさ -->
-        <param name="t_load" value="0.0"/>  
+        <param name="t_load" value="0.09"/>  
         <!-- ローパスフィルタの係数 -->
-        <param name="lpf_alpha" value="0.7"/>  
+        <param name="lpf_alpha" value="0.1"/>  
         <!-- 到達とする閾値 -->
         <param name="goal_threshold" value="2.0"/>
 
@@ -94,32 +94,32 @@
         <param name="motor.j" value="0.004581304"/>
         <param name="motor.coulomb" value="0.02"/>
         <param name="motor.coulomb_eps" value="0.5"/>
-        <param name="motor.i_max" value="1.0"/>
+        <param name="motor.i_max" value="5.6"/>
         <!-- 出力軸のrpm -->
         <param name="motor.omega_max" value="500.0"/>
         <!-- ギア比 -->
         <param name="gear_ratio" value="36.0"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="100"/> 
+        <param name="mppi.horizon" value="30"/> 
         <param name="mppi.num_samples" value="100"/> 
         <param name="mppi.dt" value="0.01"/>
-        <param name="mppi.lambda" value="0.05"/>
-        <param name="mppi.sigma" value="0.2"/>
+        <param name="mppi.lambda" value="5.0"/>
+        <param name="mppi.sigma" value="0.5"/>
         <param name="mppi.max_position" value="45.0"/>
         <param name="mppi.min_position" value="0.0"/> 
         <!-- 重みパラメータ -->
         <param name="mppi.accel_weight" value="0.01"/>  
         <param name="mppi.over_position_weight" value="10000.0"/>
         <param name="mppi.stage_goal_weight" value="10.0"/>  
-        <param name="mppi.stage_velocity_weight" value="0.1"/>
+        <param name="mppi.stage_velocity_weight" value="1.0"/>
         <param name="mppi.terminal_goal_weight" value="100.0"/>
         <param name="mppi.terminal_velocity_weight" value="10.0"/>   
         
         <!-- 外乱トルクの大きさ -->
         <param name="t_load" value="0.0"/>  
         <!-- ローパスフィルタの係数 -->
-        <param name="lpf_alpha" value="0.7"/>  
+        <param name="lpf_alpha" value="0.1"/>  
         <!-- 到達とする閾値 -->
         <param name="goal_threshold" value="2.0"/>
 

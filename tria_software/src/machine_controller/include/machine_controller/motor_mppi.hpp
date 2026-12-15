@@ -144,7 +144,9 @@ namespace machine_controller
                 costs_[k] = S;
             }
 
+            const auto max_cost = *std::max_element(costs_.begin(), costs_.end());
             const auto min_cost = *std::min_element(costs_.begin(), costs_.end());
+            const auto spread = std::max(max_cost - min_cost, 1e-6);
             auto eta = 0.0;
 
             // 重みを計算する
@@ -152,7 +154,7 @@ namespace machine_controller
             {
                 // lambdaが大きいほど、重みは大きくなる
                 // つまりlambdaが大きいほど、平均よりである
-                weights_[k] = std::exp(- (costs_[k] - min_cost) / params_.lambda);
+                weights_[k] = std::exp(- (costs_[k] - min_cost) / (params_.lambda * spread));
                 eta += weights_[k];
             }
             for(auto& w : weights_)
