@@ -110,6 +110,8 @@ namespace tria_auto_core
         void wheel_result_callback(const GoalHandle_Wheel::WrappedResult & result)
         {
             RCLCPP_INFO(this->get_logger(), "足回りが目標位置に到達しました 残り距離:%lf", result.result->distance);
+            current_distance_ = 0.0;
+            current_delta_theta_ = 0.0;
 
             comp_manager_.wheel_reached = true;
         }

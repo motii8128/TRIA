@@ -126,6 +126,7 @@ namespace machine_controller
                 for(size_t t = 0; t < T; t++)
                 {
                     auto u = U_[t] + params_.sigma * unit(rng_);
+                    u = std::clamp(u, -params_.i_max, params_.i_max);
 
                     const auto i = k * T + t;
 

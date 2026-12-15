@@ -45,7 +45,7 @@ namespace machine_controller
         using std::placeholders::_1;
 
         using namespace std::chrono_literals;
-        timer_ = this->create_wall_timer(10ms, std::bind(&MppiPositionController::timer_callback, this));
+        timer_ = this->create_wall_timer(1ms, std::bind(&MppiPositionController::timer_callback, this));
 
 
         motor_feedback_subscriber_ = this->create_subscription<tria_msgs::msg::MotorFeedback>(
