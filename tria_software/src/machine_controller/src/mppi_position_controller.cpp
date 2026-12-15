@@ -7,12 +7,14 @@ namespace machine_controller
         MotorParams motor_param;
         MppiParams mppi_param;
 
+        gear_ratio_ = this->declare_parameter("gear_ratio", 36.0);
+
         motor_param.b = this->declare_parameter("motor.b", 0.0868);
         motor_param.j = this->declare_parameter("motor.j", 0.0868 * 0.05278);
         motor_param.coulomb = this->declare_parameter("motor.coulomb", 0.02);
         motor_param.coulomb_eps = this->declare_parameter("motor.coulomb_eps", 0.5);
         motor_param.i_max = this->declare_parameter("motor.i_max", 5.6);
-        motor_param.omega_max = this->declare_parameter("motor.omega_max", 500.0 * RPM_TO_RADIAN);
+        motor_param.omega_max = this->declare_parameter("motor.omega_max", 500.0) * RPM_TO_RADIAN;
         motor_param.kt = this->declare_parameter("motor.Kt", 0.18);
 
         mppi_param.accel_weight = this->declare_parameter("mppi.accel_weight", 0.01);
@@ -20,8 +22,8 @@ namespace machine_controller
         mppi_param.horizon = this->declare_parameter("mppi.horizon", 100);
         mppi_param.i_max = motor_param.i_max;
         mppi_param.lambda = this->declare_parameter("mppi.lambda", 1.0);
-        mppi_param.max_position = this->declare_parameter("mppi.max_position", 1.0) * 2.0 * M_PI;
-        mppi_param.min_position = this->declare_parameter("mppi.min_position", -1.0) * 2.0 * M_PI;
+        mppi_param.max_position = this->declare_parameter("mppi.max_position", 1.0) * 2.0 * M_PI / gear_ratio_;
+        mppi_param.min_position = this->declare_parameter("mppi.min_position", -1.0) * 2.0 * M_PI / gear_ratio_;
         mppi_param.num_samples = this->declare_parameter("mppi.num_samples", 100);
         mppi_param.over_position_weight = this->declare_parameter("mppi.over_position_weight", 1000.0);
         mppi_param.sigma = this->declare_parameter("mppi.sigma", 1.0);
@@ -109,9 +111,9 @@ namespace machine_controller
         active_goal_handle_->publish_feedback(feedback);
 
         MotorState x0;
-        x0.position = motor_feedback_->position * 2.0 * M_PI;
-        // モーターの回転速度を軸先の速度に変換するために36で割る
-        x0.velocity = motor_feedback_->rpm * RPM_TO_RADIAN / 36.0;
+        x0.position = motor_feedback_->position * 2.0 * M_PI / gear_ratio_; // モーターの位置を軸先の位置に変換するためにギア比で割る
+        // モーターの回転速度を軸先の速度に変換するためにギア比で割る
+        x0.velocity = motor_feedback_->rpm * RPM_TO_RADIAN / gear_ratio_;
 
         const auto mppi_output = mppi_->compute(x0, t_load_);
 
@@ -139,6 +141,14 @@ namespace machine_controller
             RCLCPP_WARN(this->get_logger(), "意味不明な目標位置なのでGoalを棄却しました");
             return rclcpp_action::GoalResponse::REJECT;
         }
+
+        auto target = goal->target_position * 2.0 * M_PI / gear_ratio_; // モーターの位置を軸先の位置に変換するためにギア比で割る
+        auto params = mppi_->get_mppi_params();
+        if(target > params.max_position || target < params.min_position)
+        {
+            RCLCPP_WARN(this->get_logger(), "目標位置が制約を超えているのでGoalを棄却しました");
+            return rclcpp_action::GoalResponse::REJECT;
+        }
         
         return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
     }
@@ -148,9 +158,10 @@ namespace machine_controller
     {
         active_goal_handle_ = goal_handle;
         target_position_ = active_goal_handle_->get_goal()->target_position;
+        target_position_ *= 2.0 * M_PI / gear_ratio_; // モーターの位置を軸先の位置に変換するためにギア比で割る
 
         const auto params = mppi_->get_mppi_params();
-        if(target_position_ > params.max_position / (2.0 * M_PI) || target_position_ < params.min_position / (2.0 * M_PI))
+        if(target_position_ > params.max_position || target_position_ < params.min_position)
         {
             RCLCPP_WARN(this->get_logger(), "目標位置が制約を超えているのでGoalを棄却しました");
             auto result = std::make_shared<MachineAction::Result>();
@@ -161,7 +172,7 @@ namespace machine_controller
         }
 
         mppi_->reset();
-        mppi_->set_goal(target_position_ * 2.0 * M_PI);
+        mppi_->set_goal(target_position_);
 
         RCLCPP_INFO(this->get_logger(), "新たな目標位置を取得しました: %.4f", target_position_);
     }

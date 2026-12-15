@@ -45,6 +45,7 @@ namespace machine_controller
         double goal_threshold_;
         double t_load_;
         double target_position_;
+        double gear_ratio_;
         tria_msgs::msg::MotorFeedback::SharedPtr motor_feedback_;
         rclcpp::Time last_time_;
     };
