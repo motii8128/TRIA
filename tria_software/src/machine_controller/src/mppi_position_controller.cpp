@@ -110,6 +110,7 @@ namespace machine_controller
 
         MotorState x0;
         x0.position = motor_feedback_->position * 2.0 * M_PI;
+        // モーターの回転速度を軸先の速度に変換するために36で割る
         x0.velocity = motor_feedback_->rpm * RPM_TO_RADIAN / 36.0;
 
         const auto mppi_output = mppi_->compute(x0, t_load_);
