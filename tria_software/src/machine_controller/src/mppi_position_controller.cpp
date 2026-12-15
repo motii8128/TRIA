@@ -20,8 +20,8 @@ namespace machine_controller
         mppi_param.horizon = this->declare_parameter("mppi.horizon", 100);
         mppi_param.i_max = motor_param.i_max;
         mppi_param.lambda = this->declare_parameter("mppi.lambda", 1.0);
-        mppi_param.max_position = this->declare_parameter("mppi.max_position", 1.0);
-        mppi_param.min_position = this->declare_parameter("mppi.min_position", -1.0);
+        mppi_param.max_position = this->declare_parameter("mppi.max_position", 1.0) * 2.0 * M_PI;
+        mppi_param.min_position = this->declare_parameter("mppi.min_position", -1.0) * 2.0 * M_PI;
         mppi_param.num_samples = this->declare_parameter("mppi.num_samples", 100);
         mppi_param.over_position_weight = this->declare_parameter("mppi.over_position_weight", 1000.0);
         mppi_param.sigma = this->declare_parameter("mppi.sigma", 1.0);
@@ -110,10 +110,9 @@ namespace machine_controller
 
         MotorState x0;
         x0.position = motor_feedback_->position * 2.0 * M_PI;
-        x0.velocity = motor_feedback_->rpm * RPM_TO_RADIAN;
+        x0.velocity = motor_feedback_->rpm * RPM_TO_RADIAN / 36.0;
 
         const auto mppi_output = mppi_->compute(x0, t_load_);
-        const auto params = mppi_->get_mppi_params();
 
         const auto output = low_path_filter(mppi_output * 1000.0, last_output_, lpf_alpha_);
         last_output_ = output;
@@ -148,6 +147,17 @@ namespace machine_controller
     {
         active_goal_handle_ = goal_handle;
         target_position_ = active_goal_handle_->get_goal()->target_position;
+
+        const auto params = mppi_->get_mppi_params();
+        if(target_position_ > params.max_position / (2.0 * M_PI) || target_position_ < params.min_position / (2.0 * M_PI))
+        {
+            RCLCPP_WARN(this->get_logger(), "目標位置が制約を超えているのでGoalを棄却しました");
+            auto result = std::make_shared<MachineAction::Result>();
+            result->error = 100.0;
+            active_goal_handle_->canceled(result);
+            active_goal_handle_ = nullptr;
+            return;
+        }
 
         mppi_->reset();
         mppi_->set_goal(target_position_ * 2.0 * M_PI);

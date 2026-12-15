@@ -12,10 +12,10 @@
         <param name="motor.omega_max" value="52.35987756"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="500"/> 
+        <param name="mppi.horizon" value="100"/> 
         <param name="mppi.num_samples" value="100"/> 
-        <param name="mppi.dt" value="0.001"/>
-        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="0.05"/>
         <param name="mppi.sigma" value="0.2"/>
         <param name="mppi.max_position" value="0.0"/>
         <param name="mppi.min_position" value="-110.0"/> 
@@ -53,10 +53,10 @@
         <param name="motor.omega_max" value="52.35987756"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="500"/> 
+        <param name="mppi.horizon" value="100"/> 
         <param name="mppi.num_samples" value="100"/> 
-        <param name="mppi.dt" value="0.001"/>
-        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="0.05"/>
         <param name="mppi.sigma" value="0.2"/>
         <param name="mppi.max_position" value="0.0"/>
         <param name="mppi.min_position" value="-115.0"/> 
@@ -94,10 +94,10 @@
         <param name="motor.omega_max" value="52.35987756"/>
 
         <!-- MPPIのパラメータ -->
-        <param name="mppi.horizon" value="500"/> 
+        <param name="mppi.horizon" value="100"/> 
         <param name="mppi.num_samples" value="100"/> 
-        <param name="mppi.dt" value="0.001"/>
-        <param name="mppi.lambda" value="1.0"/>
+        <param name="mppi.dt" value="0.01"/>
+        <param name="mppi.lambda" value="0.05"/>
         <param name="mppi.sigma" value="0.2"/>
         <param name="mppi.max_position" value="0.0"/>
         <param name="mppi.min_position" value="-110.0"/> 
