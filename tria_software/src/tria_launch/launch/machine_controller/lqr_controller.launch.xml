@@ -1,0 +1,104 @@
+<launch>
+    <!-- 上昇機構 -->
+    <node pkg="machine_controller" exec="lqr_position_controller" name="vertical_controller" output="screen">
+        <!-- モーターのパラメータ（出力軸基準） -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.i_max" value="5.6"/>
+        <!-- ギア比 -->
+        <param name="gear_ratio" value="36.0"/>
+
+        <!-- LQRの重み（状態: 位置誤差[rad], 速度誤差[rad/s], 積分[rad·s] / 入力: 電流[A]） -->
+        <param name="lqr.q_position" value="100.0"/>
+        <param name="lqr.q_velocity" value="1.0"/>
+        <param name="lqr.q_integral" value="100.0"/>
+        <param name="lqr.r_current" value="1.0"/>
+        <param name="lqr.max_integral" value="1.0"/>
+
+        <!-- 目標軌道（出力軸の最大rpmと最大角加速度[rad/s^2]、0でステップ目標） -->
+        <param name="profile.max_velocity_rpm" value="300.0"/>
+        <param name="profile.max_acceleration" value="100.0"/>
+
+        <param name="control_period_ms" value="1"/>
+        <param name="feedback_timeout_ms" value="100"/>
+        <!-- ゴール到達後も位置を保持する -->
+        <param name="hold_position" value="true"/>
+        <!-- 到達とする閾値（ロータ回転数） -->
+        <param name="goal_threshold" value="2.0"/>
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/vertical"/>
+        <remap from="/target_current" to="/machine/current/vertical"/>
+        <remap from="machine_action" to="/action/machine/vertical"/>
+    </node>
+
+    <!-- 水平移動機構 -->
+    <node pkg="machine_controller" exec="lqr_position_controller" name="horizontal_controller" output="screen">
+        <!-- モーターのパラメータ（出力軸基準） -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.i_max" value="5.6"/>
+        <!-- ギア比 -->
+        <param name="gear_ratio" value="36.0"/>
+
+        <!-- LQRの重み（状態: 位置誤差[rad], 速度誤差[rad/s], 積分[rad·s] / 入力: 電流[A]） -->
+        <param name="lqr.q_position" value="100.0"/>
+        <param name="lqr.q_velocity" value="1.0"/>
+        <param name="lqr.q_integral" value="100.0"/>
+        <param name="lqr.r_current" value="1.0"/>
+        <param name="lqr.max_integral" value="1.0"/>
+
+        <!-- 目標軌道（出力軸の最大rpmと最大角加速度[rad/s^2]、0でステップ目標） -->
+        <param name="profile.max_velocity_rpm" value="300.0"/>
+        <param name="profile.max_acceleration" value="100.0"/>
+
+        <param name="control_period_ms" value="1"/>
+        <param name="feedback_timeout_ms" value="100"/>
+        <!-- ゴール到達後も位置を保持する -->
+        <param name="hold_position" value="true"/>
+        <!-- 到達とする閾値（ロータ回転数） -->
+        <param name="goal_threshold" value="2.0"/>
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/horizontal"/>
+        <remap from="/target_current" to="/machine/current/horizontal"/>
+        <remap from="machine_action" to="/action/machine/horizontal"/>
+    </node>
+
+    <!-- ハンド機構 -->
+    <node pkg="machine_controller" exec="lqr_position_controller" name="hand_controller" output="screen">
+        <!-- モーターのパラメータ（出力軸基準） -->
+        <param name="motor.Kt" value="0.18"/>
+        <param name="motor.b" value="0.0868"/>
+        <param name="motor.j" value="0.004581304"/>
+        <param name="motor.i_max" value="1.0"/>
+        <!-- ギア比 -->
+        <param name="gear_ratio" value="36.0"/>
+
+        <!-- LQRの重み（状態: 位置誤差[rad], 速度誤差[rad/s], 積分[rad·s] / 入力: 電流[A]） -->
+        <param name="lqr.q_position" value="100.0"/>
+        <param name="lqr.q_velocity" value="1.0"/>
+        <param name="lqr.q_integral" value="100.0"/>
+        <param name="lqr.r_current" value="1.0"/>
+        <param name="lqr.max_integral" value="1.0"/>
+
+        <!-- 目標軌道（出力軸の最大rpmと最大角加速度[rad/s^2]、0でステップ目標） -->
+        <param name="profile.max_velocity_rpm" value="300.0"/>
+        <param name="profile.max_acceleration" value="100.0"/>
+
+        <param name="control_period_ms" value="1"/>
+        <param name="feedback_timeout_ms" value="100"/>
+        <!-- ゴール到達後も位置を保持する -->
+        <param name="hold_position" value="true"/>
+        <!-- 到達とする閾値（ロータ回転数） -->
+        <param name="goal_threshold" value="2.0"/>
+
+        <!-- トピックのremap -->
+        <remap from="/feedback" to="/ccb/feedback/hand"/>
+        <remap from="/target_current" to="/machine/current/hand"/>
+        <remap from="machine_action" to="/action/machine/hand"/>
+    </node>
+
+</launch>
