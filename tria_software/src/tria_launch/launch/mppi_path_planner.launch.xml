@@ -13,7 +13,7 @@
 
     <!-- MPPI制御のパラメータ -->
     <param name="horizon" value="50"/> 
-    <param name="num_samples" value="1000"/>
+    <param name="num_samples" value="500"/>
     <param name="dt" value="0.1"/>
     <param name="lambda" value="10.0"/>
     <param name="sigma.vx" value="0.2"/>
