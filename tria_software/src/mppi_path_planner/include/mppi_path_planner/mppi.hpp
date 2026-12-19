@@ -240,13 +240,20 @@ namespace mppi_path_planner
         /// @brief サンプリングされた経路のうちひとつを取得する
         /// @param k 経路の番号というかインデックス
         /// @return 経路
-        std::vector<State> get_sample_path(int k)
+        std::vector<State> get_sample_path(int k) const
         {
-            size_t first = k * params_.horizon;
-            size_t last = (k+1) * params_.horizon;
-            last = std::min(last, trajs_.size() - 1);
+            if(k < 0) return {};
+            const size_t first = static_cast<size_t>(k) * params_.horizon;
+            if(first >= trajs_.size()) return {};
+            const size_t last = std::min(first + params_.horizon, trajs_.size());
 
             return std::vector<State>(trajs_.begin() + first, trajs_.begin() + last);
+        }
+
+        /// @brief サンプル数を取得する
+        int num_samples() const
+        {
+            return params_.num_samples;
         }
 
         /// @brief 目標値を設定する

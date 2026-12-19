@@ -209,8 +209,9 @@ namespace mppi_path_planner
         marker.color.b = 1.0f;
         marker.color.a = 0.4f;
 
-        const int count = 100;
-        const int stride = std::max(1, 1000 / count);
+        const int num_samples = mppi_->num_samples();
+        const int count = std::min(100, num_samples);
+        const int stride = std::max(1, num_samples / std::max(1, count));
         for(int i = 0; i < count; i++)
         {
             const auto path = mppi_->get_sample_path(i * stride);
